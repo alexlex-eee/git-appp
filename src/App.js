@@ -1,25 +1,78 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from 'react';
+import {
+  AppContainer,
+  InputField,
+  AddButton,
+  TodoItem,
+  DeleteButton
+} from './components/StyledComponents';
 
-function App() {
+const TodoApp = () => {
+  const [todos, setTodos] = useState([]);
+  const [newTodo, setNewTodo] = useState('');
+
+  const addTodo = () => {
+    if (newTodo.trim() !== '') {
+      setTodos([
+        ...todos,
+        { id: Date.now(), text: newTodo, completed: false }
+      ]);
+      setNewTodo('');
+    }
+  };
+
+  const toggleComplete = (id) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
+  };
+
+  const deleteTodo = (id) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+    <AppContainer>
+      <h1>To-Do List</h1>
 
-export default App;
+      <div>
+        <InputField
+          type="text"
+          value={newTodo}
+          onChange={(e) => setNewTodo(e.target.value)}
+          placeholder="Enter a new to-do"
+        />
+        <AddButton onClick={addTodo}>Add To-Do</AddButton>
+      </div>
+
+      <div>
+        {todos.map((todo) => (
+          <TodoItem key={todo.id} completed={todo.completed}>
+            <span 
+                onClick={() => toggleComplete(todo.id)} 
+                style={{ 
+                  textDecoration: todo.completed ? 'line-through' : 'none', 
+                  cursor: 'pointer',
+                  fontWeight: 'bold'
+                }}
+              >
+                {todo.text}
+            </span>
+                {todo.completed && (
+                    <span style={{ color: 'green', marginLeft: '10px' }}>
+                      Completed
+                    </span>
+                )}
+            <DeleteButton onClick={() => deleteTodo(todo.id)}>
+              Delete
+            </DeleteButton>
+          </TodoItem>
+        ))}
+      </div>
+    </AppContainer>
+  );
+};
+
+export default TodoApp;
